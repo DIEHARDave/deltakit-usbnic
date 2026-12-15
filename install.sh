@@ -56,9 +56,28 @@ $SUDO sysctl -p /etc/sysctl.d/99-deltakit-usbnic.conf >/dev/null 2>&1 || true
 # --- Klipper extra + macros ---
 install -m 0644 "$REPO_DIR/klipper/gcode_shell_command.py" "$EXTRAS/gcode_shell_command.py"
 install -m 0644 "$REPO_DIR/usbnic.cfg" "$CONFIG_DIR/deltakit-usbnic.cfg"
-if ! grep -qE '^\s*\[include deltakit-usbnic\.cfg\]' "$PRINTER_CFG" 2>/dev/null; then
-	printf '\n[include deltakit-usbnic.cfg]\n' >> "$PRINTER_CFG"
-	echo "deltakit-usbnic: added [include deltakit-usbnic.cfg] to printer.cfg"
+# The include must sit before printer.cfg's SAVE_CONFIG block (the trailing
+# run of "#*#" lines). FLSUN_klipper mirrors printer.cfg's [include] lines into
+# flsun_klipper_includes.cfg each upstream start, but stops at SAVE_CONFIG, so
+# a line appended to the end of the file is silently ignored. Treat any
+# existing include as possibly misplaced: drop every copy, then reinsert it
+# just above the first "#*#" line (or at the end if there is no SAVE_CONFIG).
+INCLUDE_RE='^[[:space:]]*\[include deltakit-usbnic\.cfg\][[:space:]]*$'
+# Correctly placed already? (the include appears before any "#*#" line)
+if awk '/^#\*#/{exit} /\[include deltakit-usbnic\.cfg\]/{f=1} END{exit !f}' "$PRINTER_CFG" 2>/dev/null; then
+	: # include already present ahead of SAVE_CONFIG; nothing to do
+else
+	tmp_cfg=$(mktemp)
+	grep -vE "$INCLUDE_RE" "$PRINTER_CFG" > "$tmp_cfg" || true
+	if grep -qE '^#\*#' "$tmp_cfg"; then
+		awk 'BEGIN{d=0} /^#\*#/ && !d {print "[include deltakit-usbnic.cfg]"; print ""; d=1} {print}' "$tmp_cfg" > "$tmp_cfg.2"
+		cat "$tmp_cfg.2" > "$PRINTER_CFG"
+		rm -f "$tmp_cfg.2"
+	else
+		{ cat "$tmp_cfg"; printf '\n[include deltakit-usbnic.cfg]\n'; } > "$PRINTER_CFG"
+	fi
+	rm -f "$tmp_cfg"
+	echo "deltakit-usbnic: added [include deltakit-usbnic.cfg] to printer.cfg (before SAVE_CONFIG)"
 fi
 
 # --- networkd profile (default DHCP, metric 100) unless one is already set ---
