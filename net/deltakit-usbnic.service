@@ -1,0 +1,13 @@
+[Unit]
+Description=DeltaKit USB NIC: prefer wired Ethernet, fall back to Wi-Fi
+After=network.target systemd-networkd.service
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/deltakit-usbnic-net
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

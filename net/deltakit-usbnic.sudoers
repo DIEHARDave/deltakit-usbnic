@@ -1,0 +1,5 @@
+# Installed by deltakit-usbnic as /etc/sudoers.d/deltakit-usbnic (mode 0440).
+# Lets the Klipper user apply USB NIC settings (the USBNIC_SET macro) as root,
+# and nothing else. deltakit-usbnic-config validates every argument before it
+# writes a network file or reconfigures the link.
+__USER__ ALL=(root) NOPASSWD: /usr/local/sbin/deltakit-usbnic-config
