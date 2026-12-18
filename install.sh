@@ -57,7 +57,7 @@ $SUDO sysctl -p /etc/sysctl.d/99-deltakit-usbnic.conf >/dev/null 2>&1 || true
 install -m 0644 "$REPO_DIR/klipper/gcode_shell_command.py" "$EXTRAS/gcode_shell_command.py"
 install -m 0644 "$REPO_DIR/usbnic.cfg" "$CONFIG_DIR/deltakit-usbnic.cfg"
 # The include must sit before printer.cfg's SAVE_CONFIG block (the trailing
-# run of "#*#" lines). FLSUN_klipper mirrors printer.cfg's [include] lines into
+# run of "#*#" lines). DeltaKit Klipper mirrors printer.cfg's [include] lines into
 # flsun_klipper_includes.cfg each upstream start, but stops at SAVE_CONFIG, so
 # a line appended to the end of the file is silently ignored. Treat any
 # existing include as possibly misplaced: drop every copy, then reinsert it
