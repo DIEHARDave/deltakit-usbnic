@@ -28,6 +28,8 @@ CONFIG_DIR="$HOME/printer_data/config"
 [ -d "$CONFIG_DIR" ] || CONFIG_DIR="$HOME/klipper_config/printer_1"
 [ -d "$CONFIG_DIR" ] || { echo "deltakit-usbnic: could not find the Klipper config folder" >&2; exit 1; }
 PRINTER_CFG="$CONFIG_DIR/printer.cfg"
+# Where DeltaKit's file for plugins' includes exists, the include goes there.
+[ ! -f "$CONFIG_DIR/deltakit_plugin_includes.cfg" ] || PRINTER_CFG="$CONFIG_DIR/deltakit_plugin_includes.cfg"
 
 echo "deltakit-usbnic: user=$KUSER klipper=$KDIR config=$CONFIG_DIR"
 
@@ -77,7 +79,7 @@ else
 		{ cat "$tmp_cfg"; printf '\n[include deltakit-usbnic.cfg]\n'; } > "$PRINTER_CFG"
 	fi
 	rm -f "$tmp_cfg"
-	echo "deltakit-usbnic: added [include deltakit-usbnic.cfg] to printer.cfg (before SAVE_CONFIG)"
+	echo "deltakit-usbnic: added [include deltakit-usbnic.cfg] to $(basename "$PRINTER_CFG")"
 fi
 
 # --- networkd profile (default DHCP, metric 100) unless one is already set ---

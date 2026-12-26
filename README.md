@@ -82,7 +82,7 @@ anything.
 | `/usr/local/sbin/deltakit-usbnic-config`, `deltakit-usbnic-status` | the helpers behind `USBNIC_SET` / `USBNIC` |
 | `/etc/sudoers.d/deltakit-usbnic` | lets the Klipper user run the config helper as root |
 | `<klipper>/klippy/extras/gcode_shell_command.py` | the shell-command extra |
-| `<config>/deltakit-usbnic.cfg` + `[include ...]` in `printer.cfg` | the `USBNIC` / `USBNIC_SET` macros |
+| `<config>/deltakit-usbnic.cfg` + `[include ...]` in `printer.cfg` (or `deltakit_plugin_includes.cfg`) | the `USBNIC` / `USBNIC_SET` macros |
 
 Log: `/var/log/deltakit-usbnic.log` on the printer.
 

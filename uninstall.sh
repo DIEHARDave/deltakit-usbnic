@@ -38,9 +38,10 @@ $SUDO rm -f \
 $SUDO systemctl daemon-reload 2>/dev/null || true
 
 # remove the Klipper include + cfg (leave gcode_shell_command.py: other plugins may use it)
-if [ -f "$PRINTER_CFG" ]; then
-	sed -i '/^\s*\[include deltakit-usbnic\.cfg\]\s*$/d' "$PRINTER_CFG" 2>/dev/null || true
-fi
+for cfg in "$PRINTER_CFG" "$CONFIG_DIR/deltakit_plugin_includes.cfg"; do
+	[ -f "$cfg" ] || continue
+	sed -i '/^\s*\[include deltakit-usbnic\.cfg\]\s*$/d' "$cfg" 2>/dev/null || true
+done
 rm -f "$CONFIG_DIR/deltakit-usbnic.cfg"
 
 # back to stock netplan DHCP for the adapter
